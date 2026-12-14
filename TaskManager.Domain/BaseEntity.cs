@@ -1,3 +1,4 @@
+using TaskManager.Domain.Constants;
 using TaskManager.Domain.Exceptions;
 
 namespace TaskManager.Domain;
@@ -23,17 +24,17 @@ public abstract class BaseEntity
 
         if (IsOutOfBounds(entity.CreatedAt))
         {
-            throw new InvalidEntityStateException(DomainErrorCodes.InvalidCreatedAt, "Created timestamp is out of bounds.");
+            throw new InvalidEntityStateException(EntityErrorCodes.InvalidCreatedAt, "Created timestamp is out of bounds.");
         }
 
         if (IsOutOfBounds(entity.UpdatedAt))
         {
-            throw new InvalidEntityStateException(DomainErrorCodes.InvalidUpdatedAt, "Updated timestamp is out of bounds.");
+            throw new InvalidEntityStateException(EntityErrorCodes.InvalidUpdatedAt, "Updated timestamp is out of bounds.");
         }
 
         if (entity.IsDeleted && (entity.DeletedAt is null || IsOutOfBounds(entity.DeletedAt.Value)))
         {
-            throw new InvalidEntityStateException(DomainErrorCodes.InvalidDeletedAt, "Deleted timestamp is out of bounds.");
+            throw new InvalidEntityStateException(EntityErrorCodes.InvalidDeletedAt, "Deleted timestamp is out of bounds.");
         }
     }
 

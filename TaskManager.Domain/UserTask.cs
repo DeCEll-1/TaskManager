@@ -1,3 +1,5 @@
+using TaskManager.Domain.Constants;
+using TaskManager.Domain.Constants.ErrorCodes;
 using TaskManager.Domain.Exceptions;
 
 namespace TaskManager.Domain;
@@ -29,27 +31,27 @@ public class UserTask : BaseEntity
         Validate(task as BaseEntity);
         if (task.UserId == Guid.Empty)
             throw new InvalidUserTaskException(
-                DomainErrorCodes.InvalidTaskUser,
+                TaskErrorCodes.InvalidUser,
                 "Task owner identifier cannot be empty.");
 
         if (string.IsNullOrWhiteSpace(task.Title))
             throw new InvalidUserTaskException(
-                DomainErrorCodes.InvalidTaskTitle,
+                TaskErrorCodes.InvalidTitle,
                 "Task title is required.");
 
         if (!Enum.IsDefined(task.Status))
             throw new InvalidUserTaskException(
-                DomainErrorCodes.InvalidTaskStatus,
+                TaskErrorCodes.InvalidStatus,
                 "Task status is outside allowed values.");
 
         if (!Enum.IsDefined(task.Period))
             throw new InvalidUserTaskException(
-                DomainErrorCodes.InvalidTaskPeriod,
+                TaskErrorCodes.InvalidPeriod,
                 "Task period is outside allowed values.");
 
         if (task.StartDate == DateTime.MinValue || task.StartDate == DateTime.MaxValue)
             throw new InvalidUserTaskException(
-                DomainErrorCodes.InvalidTaskDate,
+                TaskErrorCodes.InvalidDate,
                 "Task start date is out of valid range.");
     }
 }

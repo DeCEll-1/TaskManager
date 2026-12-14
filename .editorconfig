@@ -1,0 +1,104 @@
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:error
+csharp_new_line_before_open_brace = all
+csharp_prefer_braces = true
+
+#region access and readonly modifier
+
+dotnet_diagnostic.IDE0040.severity = suggestion
+# Sets IDE0040 ("Add accessibility modifiers") severity to suggestion (subtle hint/refactor offer, not a build warning).
+
+dotnet_diagnostic.IDE0044.severity = warning
+# Sets IDE0044 ("Add readonly modifier") severity to warning for fields that are only assigned in constructors or declarations.
+
+#endregion
+
+#region unuseds
+
+dotnet_diagnostic.IDE0051.severity = warning
+# Flags unused private members (methods, properties, fields, events) as a warning.
+
+dotnet_diagnostic.IDE0052.severity = warning
+# Flags unread private fields (written to, never read) as a warning.
+
+dotnet_diagnostic.IDE0059.severity = warning
+# Flags unnecessary value assignments (a value is assigned to a variable/local and overwritten or never used afterwards) as a warning.
+
+dotnet_diagnostic.IDE0060.severity = suggestion
+# Flags unused parameters on methods/delegates as a suggestion (less noisy than a warning on interface implementations or event handlers).
+
+#endregion
+
+
+#region flags unnecessary things
+
+dotnet_diagnostic.IDE0005.severity = warning
+# Flags unused `using` directives as a warning so dead imports get cleaned up.
+
+dotnet_diagnostic.IDE0001.severity = suggestion
+# Flags unnecessary type name qualifications (e.g., `System.String` when `string` or a `using` already brings it in) as a suggestion.
+
+# dotnet_diagnostic.IDE0002.severity = suggestion # i like using this. so itll stay
+# Flags unnecessary member access qualifications (e.g., `this.` or class prefix when not needed to disambiguate) as a suggestion.
+
+#endregion
+
+# Private fields: _camelCase
+dotnet_naming_rule.private_fields_must_be_camel_case.severity = warning
+dotnet_naming_rule.private_fields_must_be_camel_case.symbols = private_fields
+dotnet_naming_rule.private_fields_must_be_camel_case.style = camel_case_with_underscore
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private, private_protected
+dotnet_naming_symbols.private_fields.required_modifiers =
+
+dotnet_naming_style.camel_case_with_underscore.capitalization = camel_case
+dotnet_naming_style.camel_case_with_underscore.required_prefix = _
+
+# Async methods: *Async suffix (placed before broader method rules)
+dotnet_naming_rule.async_methods_must_end_with_async.severity = warning
+dotnet_naming_rule.async_methods_must_end_with_async.symbols = async_methods
+dotnet_naming_rule.async_methods_must_end_with_async.style = async_suffix
+
+dotnet_naming_symbols.async_methods.applicable_kinds = method
+dotnet_naming_symbols.async_methods.applicable_accessibilities = *
+dotnet_naming_symbols.async_methods.required_modifiers = async
+
+dotnet_naming_style.async_suffix.capitalization = pascal_case
+dotnet_naming_style.async_suffix.required_suffix = Async
+
+# Public/internal/protected members: PascalCase
+dotnet_naming_rule.public_members_must_be_pascal_case.severity = warning
+dotnet_naming_rule.public_members_must_be_pascal_case.symbols = public_members
+dotnet_naming_rule.public_members_must_be_pascal_case.style = pascal_case
+
+dotnet_naming_symbols.public_members.applicable_kinds = property, method, event
+dotnet_naming_symbols.public_members.applicable_accessibilities = public, internal, protected, protected_internal
+
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+# dotnet_diagnostic.IDE0003.severity = silent # Silences Name can be simplified # not a good idea to silence a general flag
+dotnet_diagnostic.IDE0004.severity = suggestion # Remove unnecessary casts
+# dotnet_diagnostic.IDE0007.severity = suggestion # Use 'var' when appropriate # i prefer to not use var
+dotnet_diagnostic.IDE0008.severity = suggestion # Use explicit type when appropriate
+dotnet_diagnostic.IDE0028.severity = suggestion # Use collection initialization
+dotnet_diagnostic.IDE0034.severity = suggestion # Simplify 'default' expression
+
+[*.{json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+[*.{csproj,props,targets,xml,resx}]
+indent_size = 2

@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using TaskManager.Domain.Constants;
 using TaskManager.Domain.Constants.ErrorCodes;
+using TaskManager.Domain.Constants.ErrorMessages;
 using TaskManager.Domain.Exceptions;
 
 namespace TaskManager.Domain;
@@ -22,23 +23,23 @@ public class User : BaseEntity
         ArgumentNullException.ThrowIfNull(user);
 
         if (string.IsNullOrWhiteSpace(user.Name))
-            throw new InvalidUserException(UserErrorCodes.NameRequired, "User name is required.");
+            throw new InvalidUserException(UserErrorCodes.NameRequired, UserErrorMessages.NameRequired);
 
         string trimmedName = user.Name.Trim();
         if (trimmedName.Length < UserConstants.NameMinLength || trimmedName.Length > UserConstants.NameMaxLength)
             throw new InvalidUserException(
                 UserErrorCodes.NameInvalidLength,
-                $"User name must be between {UserConstants.NameMinLength} and {UserConstants.NameMaxLength} characters.");
+                string.Format(UserErrorMessages.NameInvalidLength, UserConstants.NameMinLength, UserConstants.NameMaxLength));
 
         if (string.IsNullOrWhiteSpace(user.Email))
-            throw new InvalidUserException(UserErrorCodes.EmailRequired, "User email is required.");
+            throw new InvalidUserException(UserErrorCodes.EmailRequired, UserErrorMessages.EmailRequired);
 
         string trimmedEmail = user.Email.Trim();
         if (trimmedEmail.Length > UserConstants.EmailMaxLength || !IsValidEmail(trimmedEmail))
-            throw new InvalidUserException(UserErrorCodes.EmailInvalid, "User email format is invalid.");
+            throw new InvalidUserException(UserErrorCodes.EmailInvalid, UserErrorMessages.EmailInvalid);
 
         if (string.IsNullOrWhiteSpace(user.PasswordHash) || user.PasswordHash.Length < UserConstants.PasswordHashMinLength)
-            throw new InvalidUserException(UserErrorCodes.PasswordHashInvalid, "User password hash is invalid.");
+            throw new InvalidUserException(UserErrorCodes.PasswordHashInvalid, UserErrorMessages.PasswordHashInvalid);
     }
 
     private static bool IsValidEmail(string email)

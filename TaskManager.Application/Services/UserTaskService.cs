@@ -54,7 +54,10 @@ public sealed class UserTaskService : ITaskService
         ArgumentNullException.ThrowIfNull(filter);
 
         int pageNumber = filter.PageNumber < 1 ? UserTaskServiceConstants.DefaultPageNumber : filter.PageNumber;
-        int pageSize = filter.PageSize < 1 ? UserTaskServiceConstants.MaxPageItemSize : filter.PageSize;
+        int pageSize = Math.Clamp(
+            filter.PageSize,
+            UserTaskServiceConstants.MinPageSize,
+            UserTaskServiceConstants.MaxPageSize);
 
         var items = await _taskRepository.GetFilteredAsync(
             userId,

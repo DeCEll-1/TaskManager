@@ -1,8 +1,12 @@
+using TaskManager.Application.Constants.Services;
 using TaskManager.Application.DTOs.UserTasks;
+using TaskManager.Application.Exceptions;
 using TaskManager.Application.Interfaces;
 using TaskManager.Application.Interfaces.Repositories;
 using TaskManager.Application.Interfaces.Services;
 using TaskManager.Application.Mappers;
+using TaskManager.Domain.Constants.ErrorCodes;
+using TaskManager.Domain.Constants.ErrorMessages;
 using TaskManager.Domain.Entities;
 
 namespace TaskManager.Application.Services;
@@ -50,7 +54,7 @@ public sealed class UserTaskService : ITaskService
         ArgumentNullException.ThrowIfNull(filter);
 
         int pageNumber = filter.PageNumber < 1 ? 1 : filter.PageNumber;
-        int pageSize = filter.PageSize < 1 ? 10 : filter.PageSize;
+        int pageSize = filter.PageSize < 1 ? UserTaskServiceConstants.MaxPageItemSize : filter.PageSize;
 
         var items = await _taskRepository.GetFilteredAsync(
             userId,
@@ -62,7 +66,7 @@ public sealed class UserTaskService : ITaskService
             pageSize,
             ct);
 
-        // this total count is the total count of the wholefilter querry,
+        // this total count is the total count of the whole filter querry,
         // as oppose to the items which is just paged items
         int totalCount = await _taskRepository.CountFilteredAsync(
             userId,
@@ -129,10 +133,10 @@ public sealed class UserTaskService : ITaskService
         var task = await _taskRepository.GetByIdAsync(taskId, ct);
 
         if (task is null || task.IsDeleted)
-            throw new KeyNotFoundException("Task not found.");
+            throw new NotFoundException(TaskServiceErrorCodes.NotFound, TaskServiceErrorMessages.NotFound);
 
         if (task.UserId != userId)
-            throw new UnauthorizedAccessException("Access to this task is forbidden.");
+            throw new ForbiddenException(TaskServiceErrorCodes.Forbidden, TaskServiceErrorMessages.Forbidden);
 
         return task;
     }

@@ -1,3 +1,4 @@
+using TaskManager.Application.Constants.Services;
 using TaskManager.Application.DTOs.UserTasks;
 using TaskManager.Application.Interfaces;
 using TaskManager.Domain.Entities;
@@ -6,8 +7,7 @@ namespace TaskManager.Application.Services;
 
 public sealed class TaskReportCalculator : ITaskReportCalculator
 {
-    private const double _fullPercentage = 100.0;
-    private const int _fecimalPlaces = 2;
+
 
     public TaskReportDto Calculate(UserTaskPeriod period, IEnumerable<UserTask> tasks)
     {
@@ -29,7 +29,7 @@ public sealed class TaskReportCalculator : ITaskReportCalculator
 
         double completionRate = totalCount == 0
             ? 0.0
-            : Math.Round((completedCount / (double)totalCount) * _fullPercentage, _fecimalPlaces);
+            : Math.Round((completedCount / (double)totalCount) * UserTaskServiceConstants.FullPercentage, UserTaskServiceConstants.DecimalPlaces);
 
         return new TaskReportDto(
             period,

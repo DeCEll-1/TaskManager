@@ -93,6 +93,9 @@ dotnet_diagnostic.IDE0008.severity = suggestion # Use explicit type when appropr
 dotnet_diagnostic.IDE0028.severity = suggestion # Use collection initialization
 dotnet_diagnostic.IDE0034.severity = suggestion # Simplify 'default' expression
 
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = error
+
 [*.{json,yml,yaml}]
 indent_size = 2
 

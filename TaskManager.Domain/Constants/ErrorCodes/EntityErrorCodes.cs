@@ -1,4 +1,4 @@
-namespace TaskManager.Domain.Constants;
+namespace TaskManager.Domain.Constants.ErrorCodes;
 
 public static class EntityErrorCodes
 {

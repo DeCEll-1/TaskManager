@@ -1,6 +1,6 @@
 namespace TaskManager.Domain.Constants.ErrorMessages;
 
-public class UserErrorMessages
+public static class UserErrorMessages
 {
     public const string NameRequired = "User name is required.";
     public const string NameInvalidLength = "User name must be between {0} and {1} characters.";

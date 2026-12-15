@@ -1,6 +1,6 @@
 namespace TaskManager.Domain.Constants.ErrorCodes;
 
-public class UserErrorCodes
+public static class UserErrorCodes
 {
     public const string NameRequired = "USER_NAME_REQUIRED";
     public const string NameInvalidLength = "USER_NAME_INVALID_LENGTH";

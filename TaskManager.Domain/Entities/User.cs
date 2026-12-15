@@ -4,18 +4,36 @@ using TaskManager.Domain.Constants.ErrorCodes;
 using TaskManager.Domain.Constants.ErrorMessages;
 using TaskManager.Domain.Exceptions;
 
-namespace TaskManager.Domain;
+namespace TaskManager.Domain.Entities;
 
 public class User : BaseEntity
 {
     public string Name { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;
     public string PasswordHash { get; private set; } = string.Empty;
+    private User() { }
+
     public User(string name, string email, string passwordHash) : base()
     {
         this.Name = name?.Trim() ?? "";
         this.Email = email?.Trim() ?? "";
         this.PasswordHash = passwordHash?.Trim() ?? "";
+        Validate(this);
+    }
+
+    public void UpdateProfile(string name, string email)
+    {
+        this.Name = name?.Trim() ?? string.Empty;
+        this.Email = email?.Trim() ?? string.Empty;
+        Validate(this);
+        this.Touch();
+    }
+
+    public void UpdatePasswordHash(string passwordHash)
+    {
+        this.PasswordHash = passwordHash?.Trim() ?? string.Empty;
+        Validate(this);
+        this.Touch();
     }
 
     public static void Validate(User user)

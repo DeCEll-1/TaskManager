@@ -1,8 +1,8 @@
-using TaskManager.Domain.Constants;
+using TaskManager.Domain.Constants.ErrorCodes;
 using TaskManager.Domain.Constants.ErrorMessages;
 using TaskManager.Domain.Exceptions;
 
-namespace TaskManager.Domain;
+namespace TaskManager.Domain.Entities;
 
 public abstract class BaseEntity
 {
@@ -10,13 +10,13 @@ public abstract class BaseEntity
     public DateTime CreatedAt { get; protected set; }
     public DateTime UpdatedAt { get; protected set; }
     public DateTime? DeletedAt { get; protected set; }
-    public bool IsDeleted => DeletedAt.HasValue;
+    public bool IsDeleted { get; protected set; } = false;
 
     protected BaseEntity()
     {
         this.Id = Guid.NewGuid();
-        this.CreatedAt = DateTime.UtcNow;
-        this.UpdatedAt = DateTime.UtcNow;
+        this.CreatedAt = TimeUtils.Now();
+        this.UpdatedAt = this.CreatedAt; // as its a struct it doesnt need cloning
     }
 
     protected static void Validate(BaseEntity entity)
@@ -35,4 +35,14 @@ public abstract class BaseEntity
 
     private static bool IsOutOfBounds(DateTime value)
         => value == DateTime.MinValue || value == DateTime.MaxValue;
+
+    protected void Touch() => this.UpdatedAt = TimeUtils.Now();
+
+    public void SetDeleted(bool deleted)
+    {
+        IsDeleted = deleted;
+        DeletedAt = deleted ? TimeUtils.Now() : null;
+        Touch();
+    }
+
 }

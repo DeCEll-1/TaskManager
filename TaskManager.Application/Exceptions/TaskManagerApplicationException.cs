@@ -1,10 +1,10 @@
 namespace TaskManager.Application.Exceptions;
 
-public abstract class ApplicationException : Exception
+public abstract class TaskManagerApplicationException : Exception
 {
     public string ErrorCode { get; }
 
-    protected ApplicationException(string errorCode, string message)
+    protected TaskManagerApplicationException(string errorCode, string message)
         : base(message)
     {
         ErrorCode = errorCode;

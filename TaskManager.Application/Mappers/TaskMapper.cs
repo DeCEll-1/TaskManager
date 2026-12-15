@@ -1,4 +1,4 @@
-using TaskManager.Application.DTOs;
+using TaskManager.Application.DTOs.UserTasks;
 using TaskManager.Domain.Entities;
 
 namespace TaskManager.Application.Mappers;

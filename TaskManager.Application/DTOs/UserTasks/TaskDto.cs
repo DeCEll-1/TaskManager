@@ -1,6 +1,6 @@
 using TaskManager.Domain.Entities;
 
-namespace TaskManager.Application.DTOs;
+namespace TaskManager.Application.DTOs.UserTasks;
 
 public sealed record TaskDto(
     Guid Id,

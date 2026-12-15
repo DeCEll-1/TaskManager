@@ -1,3 +1,5 @@
+using TaskManager.Application.Constants.ErrorCodes;
+using TaskManager.Application.Constants.ErrorMessages;
 using TaskManager.Application.Constants.Services;
 using TaskManager.Application.DTOs.UserTasks;
 using TaskManager.Application.Exceptions;
@@ -5,8 +7,6 @@ using TaskManager.Application.Interfaces;
 using TaskManager.Application.Interfaces.Repositories;
 using TaskManager.Application.Interfaces.Services;
 using TaskManager.Application.Mappers;
-using TaskManager.Domain.Constants.ErrorCodes;
-using TaskManager.Domain.Constants.ErrorMessages;
 using TaskManager.Domain.Entities;
 
 namespace TaskManager.Application.Services;
@@ -53,7 +53,7 @@ public sealed class UserTaskService : ITaskService
     {
         ArgumentNullException.ThrowIfNull(filter);
 
-        int pageNumber = filter.PageNumber < 1 ? 1 : filter.PageNumber;
+        int pageNumber = filter.PageNumber < 1 ? UserTaskServiceConstants.DefaultPageNumber : filter.PageNumber;
         int pageSize = filter.PageSize < 1 ? UserTaskServiceConstants.MaxPageItemSize : filter.PageSize;
 
         var items = await _taskRepository.GetFilteredAsync(

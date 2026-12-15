@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace TaskManager.Application.Exceptions;
 
 public sealed class NotFoundException : TaskManagerApplicationException

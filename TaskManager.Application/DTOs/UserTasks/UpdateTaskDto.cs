@@ -1,5 +1,10 @@
+using TaskManager.Domain.Entities;
+
 namespace TaskManager.Application.DTOs.UserTasks;
 
-internal class UpdateTaskDto
-{
-}
+public sealed record UpdateTaskDto(
+    string Title,
+    string? Description,
+    UserTaskStatus Status,
+    UserTaskPeriod Period,
+    DateTime StartDate);

@@ -1,6 +1,6 @@
 using TaskManager.Domain.Entities;
 
-namespace TaskManager.Application.Interfaces;
+namespace TaskManager.Application.Interfaces.Repositories;
 
 public interface IUserRepository
 {

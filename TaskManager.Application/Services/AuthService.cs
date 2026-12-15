@@ -3,12 +3,14 @@ using TaskManager.Application.Constants.ErrorMessages;
 using TaskManager.Application.DTOs.Auth;
 using TaskManager.Application.Exceptions.Auth;
 using TaskManager.Application.Interfaces;
+using TaskManager.Application.Interfaces.Repositories;
+using TaskManager.Application.Interfaces.Services;
 using TaskManager.Domain;
 using TaskManager.Domain.Entities;
 
 namespace TaskManager.Application.Services;
 
-public class AuthService
+public class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
     private readonly IRefreshTokenRepository _refreshTokenRepository;

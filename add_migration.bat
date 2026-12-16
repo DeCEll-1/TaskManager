@@ -1,0 +1,1 @@
+dotnet ef migrations add InitialCreate --project TaskManager.Infrastructure --startup-project TaskManager.API --output-dir Persistence/Migrations

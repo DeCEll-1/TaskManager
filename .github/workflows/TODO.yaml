@@ -1,0 +1,50 @@
+name: Generate TODO.md
+
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - "TODO.md"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Generate TODO.md
+        run: |
+          npx leasot -x --reporter markdown "**/*.cs" > TODO.md
+
+      - name: Commit and push changes to the sub branch
+        run: |
+          if [ -n "$(git status --porcelain TODO.md)" ] || ! git ls-remote --exit-code --heads origin todo-md >/dev/null 2>&1; then
+            STAGE_DIR=$(mktemp -d)
+            cp TODO.md "$STAGE_DIR/TODO.md"
+
+            (
+              cd "$STAGE_DIR"
+              git init -b todo-md
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git config user.name "github-actions[bot]"
+              git add TODO.md
+              git commit -m "docs: update TODO.md [skip ci]"
+              git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+              git push origin todo-md --force
+            )
+
+            rm -rf "$STAGE_DIR"
+          else
+            echo "No changes to TODO.md"
+          fi

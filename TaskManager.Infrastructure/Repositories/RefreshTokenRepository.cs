@@ -1,7 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using TaskManager.Application.Interfaces.Repositories;
 using TaskManager.Domain.Entities;
 using TaskManager.Infrastructure.Persistence;

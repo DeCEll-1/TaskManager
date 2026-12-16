@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManager.Domain.Constants;
 using TaskManager.Domain.Entities;
+using TaskManager.Infrastructure.Constants;
 
 namespace TaskManager.Infrastructure.Persistence.Configurations;
 
@@ -10,7 +11,6 @@ public sealed class UserTaskConfiguration : BaseEntityConfiguration<UserTask>
     public override void Configure(EntityTypeBuilder<UserTask> builder)
     {
         base.Configure(builder);
-
 
         builder.Property(x => x.UserId)
             .IsRequired();
@@ -38,6 +38,8 @@ public sealed class UserTaskConfiguration : BaseEntityConfiguration<UserTask>
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => new { x.UserId, x.Period, x.Status, x.StartDate });
+        builder.HasIndex(x => new { x.UserId, x.Period, x.Status, x.StartDate })
+            // this is so that the index is created only from non deleted things
+            .HasFilter(ConfigurationConstants.ActiveRowsFilterSql);
     }
 }

@@ -16,17 +16,20 @@ public class AuthService : IAuthService
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
+    private readonly IRefreshTokenGenerator _refreshTokenGenerator;
 
     public AuthService(
         IUserRepository userRepository,
         IRefreshTokenRepository refreshTokenRepository,
         IPasswordHasher passwordHasher,
-        IJwtTokenGenerator jwtTokenGenerator)
+        IJwtTokenGenerator jwtTokenGenerator,
+        IRefreshTokenGenerator refreshTokenService)
     {
         _userRepository = userRepository;
         _refreshTokenRepository = refreshTokenRepository;
         _passwordHasher = passwordHasher;
         _jwtTokenGenerator = jwtTokenGenerator;
+        _refreshTokenGenerator = refreshTokenService;
     }
 
     public async Task<AuthResponseDto> RegisterAsync(RegisterDto request, CancellationToken ct)
@@ -56,7 +59,7 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto request, CancellationToken ct)
     {
-        string tokenHash = _jwtTokenGenerator.HashRefreshToken(request.RefreshToken);
+        string tokenHash = _refreshTokenGenerator.HashRefreshToken(request.RefreshToken);
         RefreshToken? storedToken = await _refreshTokenRepository.GetByTokenHashAsync(tokenHash, ct);
 
         // there is probably a better way to specify consistant timings, but as lower layers wont referance upper layers
@@ -78,9 +81,9 @@ public class AuthService : IAuthService
     private async Task<AuthResponseDto> IssueTokensAsync(User user, CancellationToken ct)
     {
         var (accessToken, accessExpiresAtUtc) = _jwtTokenGenerator.GenerateAccessToken(user);
-        string rawRefreshToken = _jwtTokenGenerator.GenerateRefreshToken();
-        string refreshTokenHash = _jwtTokenGenerator.HashRefreshToken(rawRefreshToken);
-        DateTime refreshExpiresAtUtc = _jwtTokenGenerator.GetRefreshTokenExpirationUtc();
+        string rawRefreshToken = _refreshTokenGenerator.GenerateRefreshToken();
+        string refreshTokenHash = _refreshTokenGenerator.HashRefreshToken(rawRefreshToken);
+        DateTime refreshExpiresAtUtc = _refreshTokenGenerator.GetExpirationUtc();
 
         var refreshTokenEntity = new RefreshToken(user.Id, refreshTokenHash, refreshExpiresAtUtc);
         await _refreshTokenRepository.AddAsync(refreshTokenEntity, ct);

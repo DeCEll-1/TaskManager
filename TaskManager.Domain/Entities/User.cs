@@ -16,7 +16,7 @@ public class User : BaseEntity
     public User(string name, string email, string passwordHash) : base()
     {
         this.Name = name?.Trim() ?? "";
-        this.Email = email?.Trim() ?? "";
+        this.Email = NormaliseMail(email);
         this.PasswordHash = passwordHash?.Trim() ?? "";
         Validate(this);
     }
@@ -24,7 +24,7 @@ public class User : BaseEntity
     public void UpdateProfile(string name, string email)
     {
         this.Name = name?.Trim() ?? string.Empty;
-        this.Email = email?.Trim() ?? string.Empty;
+        this.Email = NormaliseMail(email);
         Validate(this);
         this.Touch();
     }
@@ -52,8 +52,8 @@ public class User : BaseEntity
         if (string.IsNullOrWhiteSpace(user.Email))
             throw new InvalidUserException(UserErrorCodes.EmailRequired, UserErrorMessages.EmailRequired);
 
-        string trimmedEmail = user.Email.Trim();
-        if (trimmedEmail.Length > UserConstants.EmailMaxLength || !IsValidEmail(trimmedEmail))
+        string normalisedEmail = NormaliseMail(user.Email);
+        if (normalisedEmail.Length > UserConstants.EmailMaxLength || !IsValidEmail(normalisedEmail))
             throw new InvalidUserException(UserErrorCodes.EmailInvalid, UserErrorMessages.EmailInvalid);
 
         if (string.IsNullOrWhiteSpace(user.PasswordHash) || user.PasswordHash.Length < UserConstants.PasswordHashMinLength)
@@ -71,5 +71,15 @@ public class User : BaseEntity
         {
             return false;
         }
+    }
+
+    public static string NormaliseMail(string email)
+    {
+        return email?.Trim()
+            // as much as capital letters are in the specification for the local part of the mail
+            // there isnt really much reasons to bother with that; and Local@domain.com and local@domain.com being different
+            // can cause confusion
+            .ToLowerInvariant()
+            ?? string.Empty;
     }
 }

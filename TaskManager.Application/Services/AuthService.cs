@@ -31,7 +31,7 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto> RegisterAsync(RegisterDto request, CancellationToken ct)
     {
-        string normalizedEmail = request.Email.Trim().ToLowerInvariant();
+        string normalizedEmail = User.NormaliseMail(request.Email);
 
         if (await _userRepository.ExistsByEmailAsync(normalizedEmail, ct))
             throw new ConflictException(AuthErrorCodes.EmailAlreadyExists, AuthErrorMessages.EmailAlreadyExists);
@@ -45,7 +45,7 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto> LoginAsync(LoginDto request, CancellationToken ct)
     {
-        string normalizedEmail = request.Email.Trim().ToLowerInvariant();
+        string normalizedEmail = User.NormaliseMail(request.Email);
         var user = await _userRepository.GetByEmailAsync(normalizedEmail, ct);
 
         if (user is null || !_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))

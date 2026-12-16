@@ -57,7 +57,7 @@ public class AuthService : IAuthService
     public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto request, CancellationToken ct)
     {
         string tokenHash = _jwtTokenGenerator.HashRefreshToken(request.RefreshToken);
-        var storedToken = await _refreshTokenRepository.GetByTokenHashAsync(tokenHash, ct);
+        RefreshToken? storedToken = await _refreshTokenRepository.GetByTokenHashAsync(tokenHash, ct);
 
         // there is probably a better way to specify consistant timings, but as lower layers wont referance upper layers
         // this *should* be good enough

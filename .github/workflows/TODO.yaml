@@ -26,6 +26,19 @@ jobs:
       - name: Generate TODO.md
         run: |
           npx leasot -x --reporter markdown "**/*.cs" > TODO.md
+          node -e '
+            const fs = require("fs");
+            const repo = process.env.GITHUB_REPOSITORY;
+            const ref = "master"; // or use process.env.GITHUB_SHA for commit-pinned links
+            const base = `https://github.com/${repo}/blob/${ref}/`;
+
+            let md = fs.readFileSync("TODO.md", "utf8");
+            md = md.replace(/\]\((?!https?:\/\/|mailto:|#)([^)]+)\)/g, (_, target) => {
+              const clean = target.replace(/^\.\//, "");
+              return `](${base}${clean})`;
+            });
+            fs.writeFileSync("TODO.md", md, "utf8");
+          '
 
       - name: Commit and push changes to the sub branch
         run: |

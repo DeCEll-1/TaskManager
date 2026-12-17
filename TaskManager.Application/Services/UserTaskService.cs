@@ -3,7 +3,6 @@ using TaskManager.Application.Constants.ErrorMessages;
 using TaskManager.Application.Constants.Services;
 using TaskManager.Application.DTOs.UserTasks;
 using TaskManager.Application.Exceptions;
-using TaskManager.Application.Interfaces;
 using TaskManager.Application.Interfaces.Repositories;
 using TaskManager.Application.Interfaces.Services;
 using TaskManager.Application.Mappers;
@@ -14,11 +13,11 @@ namespace TaskManager.Application.Services;
 public sealed class UserTaskService : ITaskService
 {
     private readonly ITaskRepository _taskRepository;
-    private readonly ITaskReportCalculator _reportCalculator;
+    private readonly TaskReportCalculator _reportCalculator;
 
     public UserTaskService(
         ITaskRepository taskRepository,
-        ITaskReportCalculator reportCalculator)
+        TaskReportCalculator reportCalculator)
     {
         _taskRepository = taskRepository;
         _reportCalculator = reportCalculator;

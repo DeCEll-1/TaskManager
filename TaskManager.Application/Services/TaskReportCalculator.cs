@@ -1,11 +1,10 @@
 using TaskManager.Application.Constants.Services;
 using TaskManager.Application.DTOs.UserTasks;
-using TaskManager.Application.Interfaces;
 using TaskManager.Domain.Entities;
 
 namespace TaskManager.Application.Services;
 
-public sealed class TaskReportCalculator : ITaskReportCalculator
+public sealed class TaskReportCalculator
 {
 
 

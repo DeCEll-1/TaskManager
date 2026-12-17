@@ -1,5 +1,8 @@
 using System.Net;
 using System.Text.Json;
+using TaskManager.API.Constants.APIErrors;
+using TaskManager.Application.Exceptions;
+using TaskManager.Domain.Exceptions;
 
 namespace TaskManager.API.Middleware;
 
@@ -40,13 +43,18 @@ public sealed class GlobalExceptionMiddleware
         }
     }
 
-    private static (HttpStatusCode StatusCode, string Code, string Message) MapException(Exception ex) =>
-        ex switch
+    private static APIHttpError MapException(Exception ex)
+    {
+        if (ApiErrorConstants.ExceptionMappings.TryGetValue(ex.GetType(), out var exactMatch))
         {
-            UnauthorizedAccessException => (HttpStatusCode.Unauthorized, "UNAUTHORIZED", ex.Message),
-            KeyNotFoundException => (HttpStatusCode.NotFound, "NOT_FOUND", ex.Message),
-            ArgumentException => (HttpStatusCode.BadRequest, "BAD_REQUEST", ex.Message),
-            InvalidOperationException => (HttpStatusCode.Conflict, "CONFLICT", ex.Message),
-            _ => (HttpStatusCode.InternalServerError, "INTERNAL_SERVER_ERROR", "An unexpected error occurred.")
-        };
+            return exactMatch;
+        }
+
+        if (ex is DomainException or TaskManagerApplicationException)
+        {
+            return ApiErrorConstants.BadRequest;
+        }
+
+        return ApiErrorConstants.InternalServerError;
+    }
 }

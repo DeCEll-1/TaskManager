@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TaskManager.Application.Interfaces.Repositories;
+using TaskManager.Domain;
 using TaskManager.Domain.Entities;
 using TaskManager.Infrastructure.Persistence;
 
@@ -104,22 +105,17 @@ public sealed class UserTaskRepository : ITaskRepository
 
         if (startFrom.HasValue)
         {
-            DateTime normalizedFrom = NormalizeUtc(startFrom.Value);
+            DateTime normalizedFrom = TimeUtils.Normalize(startFrom.Value);
             query = query.Where(x => x.StartDate >= normalizedFrom);
         }
 
         if (startTo.HasValue)
         {
-            DateTime normalizedTo = NormalizeUtc(startTo.Value);
+            DateTime normalizedTo = TimeUtils.Normalize(startTo.Value);
             query = query.Where(x => x.StartDate <= normalizedTo);
         }
 
         return query;
     }
 
-    private static DateTime NormalizeUtc(DateTime dateTime) =>
-        // TODO: this does not abide the domain, probably implement a normalise date method to domain
-        dateTime.Kind == DateTimeKind.Utc
-            ? dateTime
-            : DateTime.SpecifyKind(dateTime, DateTimeKind.Utc);
 }

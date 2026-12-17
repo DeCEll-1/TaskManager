@@ -23,17 +23,17 @@ public abstract class BaseEntity
     {
         ArgumentNullException.ThrowIfNull(entity);
 
-        if (IsOutOfBounds(entity.CreatedAt))
+        if (IsDateOutOfBounds(entity.CreatedAt))
             throw new InvalidEntityStateException(EntityErrorCodes.InvalidCreatedAt, EntityErrorMessages.InvalidCreatedAt);
 
-        if (IsOutOfBounds(entity.UpdatedAt))
+        if (IsDateOutOfBounds(entity.UpdatedAt))
             throw new InvalidEntityStateException(EntityErrorCodes.InvalidUpdatedAt, EntityErrorMessages.InvalidUpdatedAt);
 
-        if (entity.IsDeleted && (entity.DeletedAt is null || IsOutOfBounds(entity.DeletedAt.Value)))
+        if (entity.IsDeleted && (entity.DeletedAt is null || IsDateOutOfBounds(entity.DeletedAt.Value)))
             throw new InvalidEntityStateException(EntityErrorCodes.InvalidDeletedAt, EntityErrorMessages.InvalidDeletedAt);
     }
 
-    private static bool IsOutOfBounds(DateTime value)
+    protected static bool IsDateOutOfBounds(DateTime value)
         => value == DateTime.MinValue || value == DateTime.MaxValue;
 
     protected void Touch() => this.UpdatedAt = TimeUtils.Now();

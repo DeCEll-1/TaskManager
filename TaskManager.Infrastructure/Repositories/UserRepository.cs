@@ -23,7 +23,7 @@ public sealed class UserRepository : IUserRepository
 
     public async Task<User?> GetByEmailAsync(string email, CancellationToken ct)
     {
-        string normalizedEmail = User.NormaliseMail(email);
+        string normalizedEmail = User.NormalizeMail(email);
 
         return await _dbContext.Users
             .AsNoTracking()
@@ -32,7 +32,7 @@ public sealed class UserRepository : IUserRepository
 
     public async Task<bool> ExistsByEmailAsync(string email, CancellationToken ct)
     {
-        string normalizedEmail = User.NormaliseMail(email);
+        string normalizedEmail = User.NormalizeMail(email);
 
         return await _dbContext.Users
             .AsNoTracking()

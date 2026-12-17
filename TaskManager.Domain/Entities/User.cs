@@ -16,7 +16,7 @@ public class User : BaseEntity
     public User(string name, string email, string passwordHash) : base()
     {
         this.Name = name?.Trim() ?? "";
-        this.Email = NormaliseMail(email);
+        this.Email = NormalizeMail(email);
         this.PasswordHash = passwordHash?.Trim() ?? "";
         Validate(this);
     }
@@ -24,7 +24,7 @@ public class User : BaseEntity
     public void UpdateProfile(string name, string email)
     {
         this.Name = name?.Trim() ?? string.Empty;
-        this.Email = NormaliseMail(email);
+        this.Email = NormalizeMail(email);
         Validate(this);
         this.Touch();
     }
@@ -44,7 +44,7 @@ public class User : BaseEntity
             throw new InvalidUserException(UserErrorCodes.NameRequired, UserErrorMessages.NameRequired);
 
         string trimmedName = user.Name.Trim();
-        if (trimmedName.Length < UserConstants.NameMinLength || trimmedName.Length > UserConstants.NameMaxLength)
+        if (trimmedName.Length.IsBetween(UserConstants.NameMinLength, UserConstants.NameMaxLength))
             throw new InvalidUserException(
                 UserErrorCodes.NameInvalidLength,
                 string.Format(UserErrorMessages.NameInvalidLength, UserConstants.NameMinLength, UserConstants.NameMaxLength));
@@ -52,7 +52,7 @@ public class User : BaseEntity
         if (string.IsNullOrWhiteSpace(user.Email))
             throw new InvalidUserException(UserErrorCodes.EmailRequired, UserErrorMessages.EmailRequired);
 
-        string normalisedEmail = NormaliseMail(user.Email);
+        string normalisedEmail = NormalizeMail(user.Email);
         if (normalisedEmail.Length > UserConstants.EmailMaxLength || !IsValidEmail(normalisedEmail))
             throw new InvalidUserException(UserErrorCodes.EmailInvalid, UserErrorMessages.EmailInvalid);
 
@@ -73,7 +73,7 @@ public class User : BaseEntity
         }
     }
 
-    public static string NormaliseMail(string email)
+    public static string NormalizeMail(string email)
     {
         return email?.Trim()
             // as much as capital letters are in the specification for the local part of the mail

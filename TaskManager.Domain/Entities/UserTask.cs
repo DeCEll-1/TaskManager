@@ -74,8 +74,7 @@ public class UserTask : BaseEntity
                 TaskErrorMessages.InvalidUser);
 
         if (string.IsNullOrWhiteSpace(task.Title) ||
-                task.Title.Length < UserTaskConstants.MinTitleLength ||
-                task.Title.Length > UserTaskConstants.MaxTitleLength)
+            task.Title.Length.IsBetween(UserTaskConstants.MinTitleLength, UserTaskConstants.MaxTitleLength))
             throw new InvalidUserTaskException(
                 TaskErrorCodes.InvalidTitle,
                 string.Format(
@@ -102,7 +101,7 @@ public class UserTask : BaseEntity
                 TaskErrorCodes.InvalidPeriod,
                 TaskErrorMessages.InvalidPeriod);
 
-        if (task.StartDate == DateTime.MinValue || task.StartDate == DateTime.MaxValue)
+        if (IsDateOutOfBounds(task.StartDate))
             throw new InvalidUserTaskException(
                 TaskErrorCodes.InvalidDate,
                 TaskErrorMessages.InvalidDate);

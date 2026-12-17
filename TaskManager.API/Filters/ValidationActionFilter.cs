@@ -1,6 +1,8 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using TaskManager.API.Constants;
+using TaskManager.API.Constants.APIErrors;
 
 namespace TaskManager.API.Filters;
 
@@ -41,8 +43,8 @@ public sealed class ValidationActionFilter : IAsyncActionFilter
 
                 context.Result = new BadRequestObjectResult(new
                 {
-                    code = "VALIDATION_ERROR",
-                    message = "One or more validation errors occurred.",
+                    code = ApiErrorConstants.ValidationError.Code,
+                    message = ApiErrorConstants.ValidationError.Message,
                     errors
                 });
                 return;

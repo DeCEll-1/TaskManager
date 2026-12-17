@@ -6,8 +6,6 @@ namespace TaskManager.Application.Services;
 
 public sealed class TaskReportCalculator
 {
-
-
     public TaskReportDto Calculate(UserTaskPeriod period, IEnumerable<UserTask> tasks)
     {
         ArgumentNullException.ThrowIfNull(tasks);

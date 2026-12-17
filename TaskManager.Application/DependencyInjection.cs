@@ -15,6 +15,7 @@ public static class DependencyInjection
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITaskService, UserTaskService>();
+        services.AddSingleton<TaskReportCalculator>();
 
         return services;
     }

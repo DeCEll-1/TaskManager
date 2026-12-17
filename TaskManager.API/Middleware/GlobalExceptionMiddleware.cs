@@ -30,16 +30,13 @@ public sealed class GlobalExceptionMiddleware
             (HttpStatusCode statusCode, string code, string message) = MapException(ex);
 
             context.Response.StatusCode = (int)statusCode;
-            context.Response.ContentType = "application/json";
 
-            var payload = JsonSerializer.Serialize(new
+            await context.Response.WriteAsJsonAsync(new
             {
                 code,
                 message,
                 traceId = context.TraceIdentifier
             });
-
-            await context.Response.WriteAsync(payload);
         }
     }
 

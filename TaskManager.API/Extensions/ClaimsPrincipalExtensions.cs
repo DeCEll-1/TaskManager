@@ -1,7 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.Security.Claims;
-using System.Text;
+using TaskManager.Application.Constants.ErrorCodes;
+using TaskManager.Application.Constants.ErrorMessages;
 
 namespace TaskManager.API.Extensions;
 
@@ -14,7 +13,7 @@ public static class ClaimsPrincipalExtensions
 
         if (!Guid.TryParse(rawId, out Guid userId))
         {
-            throw new UnauthorizedAccessException("User identifier claim is missing or invalid.");
+            throw new TaskManager.Application.Exceptions.Auth.UnauthorizedException(AuthErrorCodes.InvalidCredentials, AuthErrorMessages.InvalidCredentials);
         }
 
         return userId;

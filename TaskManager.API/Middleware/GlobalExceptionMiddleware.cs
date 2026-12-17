@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json;
 using TaskManager.API.Constants.APIErrors;
 using TaskManager.Application.Exceptions;
 using TaskManager.Domain.Exceptions;

@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using TaskManager.API.Constants;
 using TaskManager.API.Extensions;
 using TaskManager.Application.DTOs.UserTasks;
 using TaskManager.Application.Interfaces.Services;
@@ -15,7 +13,6 @@ namespace TaskManager.API.Controllers;
 [Route("api/tasks")]
 public sealed class UserTasksController : ControllerBase
 {
-    private const string GetByIdActionName = "GetById";
     private readonly ITaskService _taskService;
 
     public UserTasksController(ITaskService taskService)
@@ -35,7 +32,9 @@ public sealed class UserTasksController : ControllerBase
         TaskDto created = await _taskService.CreateAsync(userId, request, ct);
 
         return CreatedAtAction(
-            GetByIdActionName,
+            // we remove async from the name because it automatically gets removed by .net while registering GetByIdAsync.
+            // as it creates the map without Async, to map it properly it must have the Async removed while creating the action result
+            nameof(GetByIdAsync).Replace(MethodConstants.AsyncMethodPostfix, ""),
             new { id = created.Id },
             created);
     }

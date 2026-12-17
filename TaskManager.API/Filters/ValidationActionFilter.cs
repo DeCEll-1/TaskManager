@@ -1,7 +1,6 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using TaskManager.API.Constants;
 using TaskManager.API.Constants.APIErrors;
 
 namespace TaskManager.API.Filters;

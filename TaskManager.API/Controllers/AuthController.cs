@@ -1,8 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using TaskManager.Application.DTOs.Auth;
 using TaskManager.Application.Interfaces.Services;
 

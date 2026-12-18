@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TaskManager.API.Extensions;
 using TaskManager.Application.DTOs.Auth;
 using TaskManager.Application.Interfaces.Services;
 
@@ -26,7 +27,7 @@ public sealed class AuthController : ControllerBase
         CancellationToken ct)
     {
         var result = await _authService.RegisterAsync(request, ct);
-        return StatusCode(StatusCodes.Status201Created, result);
+        return result.ToActionResult(StatusCodes.Status201Created);
     }
 
     [HttpPost("login")]
@@ -39,7 +40,7 @@ public sealed class AuthController : ControllerBase
         CancellationToken ct)
     {
         var result = await _authService.LoginAsync(request, ct);
-        return Ok(result);
+        return result.ToActionResult();
     }
 
     [HttpPost("refresh")]
@@ -52,6 +53,6 @@ public sealed class AuthController : ControllerBase
         CancellationToken ct)
     {
         var result = await _authService.RefreshAsync(request, ct);
-        return Ok(result);
+        return result.ToActionResult();
     }
 }

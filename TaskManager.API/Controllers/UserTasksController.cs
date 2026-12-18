@@ -25,18 +25,20 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> CreateAsync(
-        [FromBody] CreateTaskDto request,
-        CancellationToken ct)
+    [FromBody] CreateTaskDto request,
+    CancellationToken ct)
     {
         Guid userId = User.GetUserId();
-        TaskDto created = await _taskService.CreateAsync(userId, request, ct);
+        var result = await _taskService.CreateAsync(userId, request, ct);
 
-        return CreatedAtAction(
-            // we remove async from the name because it automatically gets removed by .net while registering GetByIdAsync.
-            // as it creates the map without Async, to map it properly it must have the Async removed while creating the action result
+        if (result.IsFailure)
+        {
+            return result.ToActionResult();
+        }
+
+        return result.ToCreatedAtActionResult(
             nameof(GetByIdAsync).Replace(MethodConstants.AsyncMethodPostfix, ""),
-            new { id = created.Id },
-            created);
+            new { id = result.Value.Id });
     }
 
     [HttpGet("{id:guid}")]
@@ -44,13 +46,11 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetByIdAsync(
-        Guid id,
-        CancellationToken ct)
+    public async Task<IActionResult> GetByIdAsync(Guid id, CancellationToken ct)
     {
         Guid userId = User.GetUserId();
-        TaskDto task = await _taskService.GetByIdAsync(userId, id, ct);
-        return Ok(task);
+        var result = await _taskService.GetByIdAsync(userId, id, ct);
+        return result.ToActionResult();
     }
 
     [HttpGet]
@@ -58,12 +58,12 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetPagedAsync(
-        [FromQuery] TaskFilterDto filter,
-        CancellationToken ct)
+    [FromQuery] TaskFilterDto filter,
+    CancellationToken ct)
     {
         Guid userId = User.GetUserId();
-        PagedResultDto<TaskDto> result = await _taskService.GetPagedAsync(userId, filter, ct);
-        return Ok(result);
+        var result = await _taskService.GetPagedAsync(userId, filter, ct);
+        return result.ToActionResult();
     }
 
     [HttpPut("{id:guid}")]
@@ -73,13 +73,13 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateAsync(
-        Guid id,
-        [FromBody] UpdateTaskDto request,
-        CancellationToken ct)
+    Guid id,
+    [FromBody] UpdateTaskDto request,
+    CancellationToken ct)
     {
         Guid userId = User.GetUserId();
-        TaskDto updated = await _taskService.UpdateAsync(userId, id, request, ct);
-        return Ok(updated);
+        var result = await _taskService.UpdateAsync(userId, id, request, ct);
+        return result.ToActionResult();
     }
 
     [HttpDelete("{id:guid}")]
@@ -87,13 +87,11 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> DeleteAsync(
-        Guid id,
-        CancellationToken ct)
+    public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
     {
         Guid userId = User.GetUserId();
-        await _taskService.DeleteAsync(userId, id, ct);
-        return NoContent();
+        var result = await _taskService.DeleteAsync(userId, id, ct);
+        return result.ToNoContentResult();
     }
 
     [HttpGet("report")]
@@ -101,11 +99,11 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetReportAsync(
-        [FromQuery] UserTaskPeriod period,
-        CancellationToken ct)
+    [FromQuery] UserTaskPeriod period,
+    CancellationToken ct)
     {
         Guid userId = User.GetUserId();
-        TaskReportDto report = await _taskService.GetReportAsync(userId, period, ct);
-        return Ok(report);
+        var result = await _taskService.GetReportAsync(userId, period, ct);
+        return result.ToActionResult();
     }
 }

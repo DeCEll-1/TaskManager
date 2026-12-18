@@ -1,10 +1,10 @@
 using TaskManager.Application.Constants.ErrorCodes;
 using TaskManager.Application.Constants.ErrorMessages;
 using TaskManager.Application.DTOs.Auth;
-using TaskManager.Application.Exceptions.Auth;
 using TaskManager.Application.Interfaces;
 using TaskManager.Application.Interfaces.Repositories;
 using TaskManager.Application.Interfaces.Services;
+using TaskManager.Application.Results;
 using TaskManager.Domain;
 using TaskManager.Domain.Entities;
 
@@ -32,32 +32,36 @@ public class AuthService : IAuthService
         _refreshTokenGenerator = refreshTokenService;
     }
 
-    public async Task<AuthResponseDto> RegisterAsync(RegisterDto request, CancellationToken ct)
+    public async Task<Result<AuthResponseDto>> RegisterAsync(RegisterDto request, CancellationToken ct)
     {
         string normalizedEmail = User.NormalizeMail(request.Email);
 
         if (await _userRepository.ExistsByEmailAsync(normalizedEmail, ct))
-            throw new ConflictException(AuthErrorCodes.EmailAlreadyExists, AuthErrorMessages.EmailAlreadyExists);
+            return Result<AuthResponseDto>.Failure(
+                Error.Conflict(AuthErrorCodes.EmailAlreadyExists, AuthErrorMessages.EmailAlreadyExists));
 
         string passwordHash = _passwordHasher.HashPassword(request.Password);
         var user = new User(request.Name, normalizedEmail, passwordHash);
 
         await _userRepository.AddAsync(user, ct);
-        return await IssueTokensAsync(user, ct);
+        AuthResponseDto tokens = await IssueTokensAsync(user, ct);
+        return Result<AuthResponseDto>.Success(tokens);
     }
 
-    public async Task<AuthResponseDto> LoginAsync(LoginDto request, CancellationToken ct)
+    public async Task<Result<AuthResponseDto>> LoginAsync(LoginDto request, CancellationToken ct)
     {
         string normalizedEmail = User.NormalizeMail(request.Email);
         var user = await _userRepository.GetByEmailAsync(normalizedEmail, ct);
 
         if (user is null || !_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
-            throw new UnauthorizedException(AuthErrorCodes.InvalidCredentials, AuthErrorMessages.InvalidCredentials);
+            return Result<AuthResponseDto>.Failure(
+                Error.Unauthorized(AuthErrorCodes.InvalidCredentials, AuthErrorMessages.InvalidCredentials));
 
-        return await IssueTokensAsync(user, ct);
+        AuthResponseDto tokens = await IssueTokensAsync(user, ct);
+        return Result<AuthResponseDto>.Success(tokens);
     }
 
-    public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto request, CancellationToken ct)
+    public async Task<Result<AuthResponseDto>> RefreshAsync(RefreshTokenRequestDto request, CancellationToken ct)
     {
         string tokenHash = _refreshTokenGenerator.HashRefreshToken(request.RefreshToken);
         RefreshToken? storedToken = await _refreshTokenRepository.GetByTokenHashAsync(tokenHash, ct);
@@ -66,16 +70,19 @@ public class AuthService : IAuthService
         // this *should* be good enough
         DateTime now = TimeUtils.Now();
         if (storedToken is null || !storedToken.IsActive(now))
-            throw new UnauthorizedException(AuthErrorCodes.InvalidRefreshToken, AuthErrorMessages.InvalidRefreshToken);
+            return Result<AuthResponseDto>.Failure(
+                Error.Unauthorized(AuthErrorCodes.InvalidRefreshToken, AuthErrorMessages.InvalidRefreshToken));
 
-        var user = await _userRepository.GetByIdAsync(storedToken.UserId, ct)
-            ?? throw new UnauthorizedException(AuthErrorCodes.UserNotFound, AuthErrorMessages.UserNotFound);
+        var user = await _userRepository.GetByIdAsync(storedToken.UserId, ct);
+        if (user is null)
+            return Result<AuthResponseDto>.Failure(
+                Error.Unauthorized(AuthErrorCodes.UserNotFound, AuthErrorMessages.UserNotFound));
 
         storedToken.Revoke();
-        // as the revoke method doesnt update the db automatically repository is used
         await _refreshTokenRepository.UpdateAsync(storedToken, ct);
 
-        return await IssueTokensAsync(user, ct);
+        AuthResponseDto tokens = await IssueTokensAsync(user, ct);
+        return Result<AuthResponseDto>.Success(tokens);
     }
 
     private async Task<AuthResponseDto> IssueTokensAsync(User user, CancellationToken ct)

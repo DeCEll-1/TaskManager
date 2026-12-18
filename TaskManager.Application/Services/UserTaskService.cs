@@ -2,10 +2,10 @@ using TaskManager.Application.Constants.ErrorCodes;
 using TaskManager.Application.Constants.ErrorMessages;
 using TaskManager.Application.Constants.Services;
 using TaskManager.Application.DTOs.UserTasks;
-using TaskManager.Application.Exceptions;
 using TaskManager.Application.Interfaces.Repositories;
 using TaskManager.Application.Interfaces.Services;
 using TaskManager.Application.Mappers;
+using TaskManager.Application.Results;
 using TaskManager.Domain.Entities;
 
 namespace TaskManager.Application.Services;
@@ -23,7 +23,7 @@ public sealed class UserTaskService : ITaskService
         _reportCalculator = reportCalculator;
     }
 
-    public async Task<TaskDto> CreateAsync(Guid userId, CreateTaskDto request, CancellationToken ct)
+    public async Task<Result<TaskDto>> CreateAsync(Guid userId, CreateTaskDto request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -36,16 +36,19 @@ public sealed class UserTaskService : ITaskService
             request.StartDate);
 
         await _taskRepository.AddAsync(task, ct);
-        return task.ToDto();
+        return Result<TaskDto>.Success(task.ToDto());
     }
 
-    public async Task<TaskDto> GetByIdAsync(Guid userId, Guid taskId, CancellationToken ct)
+    public async Task<Result<TaskDto>> GetByIdAsync(Guid userId, Guid taskId, CancellationToken ct)
     {
-        var task = await GetOwnedTaskAsync(userId, taskId, ct);
-        return task.ToDto();
+        Result<UserTask> taskResult = await GetOwnedTaskAsync(userId, taskId, ct);
+        if (taskResult.IsFailure)
+            return Result<TaskDto>.Failure(taskResult.Error);
+
+        return Result<TaskDto>.Success(taskResult.Value.ToDto());
     }
 
-    public async Task<PagedResultDto<TaskDto>> GetPagedAsync(
+    public async Task<Result<PagedResultDto<TaskDto>>> GetPagedAsync(
         Guid userId,
         TaskFilterDto filter,
         CancellationToken ct)
@@ -68,8 +71,6 @@ public sealed class UserTaskService : ITaskService
             pageSize,
             ct);
 
-        // this total count is the total count of the whole filter querry,
-        // as oppose to the items which is just paged items
         int totalCount = await _taskRepository.CountFilteredAsync(
             userId,
             filter.Period,
@@ -84,15 +85,15 @@ public sealed class UserTaskService : ITaskService
 
         var mappedItems = items.Select(task => task.ToDto()).ToList();
 
-        return new PagedResultDto<TaskDto>(
+        return Result<PagedResultDto<TaskDto>>.Success(new PagedResultDto<TaskDto>(
             mappedItems,
             pageNumber,
             pageSize,
             totalCount,
-            totalPages);
+            totalPages));
     }
 
-    public async Task<TaskDto> UpdateAsync(
+    public async Task<Result<TaskDto>> UpdateAsync(
         Guid userId,
         Guid taskId,
         UpdateTaskDto request,
@@ -100,8 +101,11 @@ public sealed class UserTaskService : ITaskService
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var task = await GetOwnedTaskAsync(userId, taskId, ct);
+        Result<UserTask> taskResult = await GetOwnedTaskAsync(userId, taskId, ct);
+        if (taskResult.IsFailure)
+            return Result<TaskDto>.Failure(taskResult.Error);
 
+        UserTask task = taskResult.Value;
         task.Update(
             request.Title,
             request.Description,
@@ -110,36 +114,45 @@ public sealed class UserTaskService : ITaskService
             request.StartDate);
 
         await _taskRepository.UpdateAsync(task, ct);
-        return task.ToDto();
+        return Result<TaskDto>.Success(task.ToDto());
     }
 
-    public async Task DeleteAsync(Guid userId, Guid taskId, CancellationToken ct)
+    public async Task<Result> DeleteAsync(Guid userId, Guid taskId, CancellationToken ct)
     {
-        var task = await GetOwnedTaskAsync(userId, taskId, ct);
+        Result<UserTask> taskResult = await GetOwnedTaskAsync(userId, taskId, ct);
+        if (taskResult.IsFailure)
+            return Result.Failure(taskResult.Error);
 
+
+        UserTask task = taskResult.Value;
         task.SetDeleted(true);
         await _taskRepository.UpdateAsync(task, ct);
+
+        return Result.Success();
     }
 
-    public async Task<TaskReportDto> GetReportAsync(
+    public async Task<Result<TaskReportDto>> GetReportAsync(
         Guid userId,
         UserTaskPeriod period,
         CancellationToken ct)
     {
         var tasks = await _taskRepository.GetByUserAndPeriodAsync(userId, period, ct);
-        return _reportCalculator.Calculate(period, tasks);
+        TaskReportDto report = _reportCalculator.Calculate(period, tasks);
+        return Result<TaskReportDto>.Success(report);
     }
 
-    private async Task<UserTask> GetOwnedTaskAsync(Guid userId, Guid taskId, CancellationToken ct)
+    private async Task<Result<UserTask>> GetOwnedTaskAsync(Guid userId, Guid taskId, CancellationToken ct)
     {
         var task = await _taskRepository.GetByIdAsync(taskId, ct);
 
         if (task is null || task.IsDeleted)
-            throw new NotFoundException(TaskServiceErrorCodes.NotFound, TaskServiceErrorMessages.NotFound);
+            return Result<UserTask>.Failure(
+                Error.NotFound(TaskServiceErrorCodes.NotFound, TaskServiceErrorMessages.NotFound));
 
         if (task.UserId != userId)
-            throw new ForbiddenException(TaskServiceErrorCodes.Forbidden, TaskServiceErrorMessages.Forbidden);
+            return Result<UserTask>.Failure(
+                Error.Forbidden(TaskServiceErrorCodes.Forbidden, TaskServiceErrorMessages.Forbidden));
 
-        return task;
+        return Result<UserTask>.Success(task);
     }
 }

@@ -50,7 +50,7 @@ public class RefreshToken : BaseEntity
                 RefreshTokenErrorMessages.InvalidUser);
 
         if (string.IsNullOrWhiteSpace(token.TokenHash) ||
-            token.TokenHash.Length.IsBetween(RefreshTokenConstants.TokenHashMinLength, RefreshTokenConstants.TokenHashMaxLength))
+            !token.TokenHash.Length.IsBetween(RefreshTokenConstants.TokenHashMinLength, RefreshTokenConstants.TokenHashMaxLength))
             throw new InvalidRefreshTokenException(
                 RefreshTokenErrorCodes.InvalidTokenHash,
                 string.Format(

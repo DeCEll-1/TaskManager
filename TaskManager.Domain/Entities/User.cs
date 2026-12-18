@@ -44,7 +44,7 @@ public class User : BaseEntity
             throw new InvalidUserException(UserErrorCodes.NameRequired, UserErrorMessages.NameRequired);
 
         string trimmedName = user.Name.Trim();
-        if (trimmedName.Length.IsBetween(UserConstants.NameMinLength, UserConstants.NameMaxLength))
+        if (!trimmedName.Length.IsBetween(UserConstants.NameMinLength, UserConstants.NameMaxLength))
             throw new InvalidUserException(
                 UserErrorCodes.NameInvalidLength,
                 string.Format(UserErrorMessages.NameInvalidLength, UserConstants.NameMinLength, UserConstants.NameMaxLength));

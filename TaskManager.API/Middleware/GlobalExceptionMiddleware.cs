@@ -24,7 +24,22 @@ public sealed class GlobalExceptionMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unhandled exception while processing {Method} {Path}", context.Request.Method, context.Request.Path);
+            if (ex is DomainException or TaskManagerApplicationException)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Handled domain/application exception while processing {Method} {Path}",
+                    context.Request.Method,
+                    context.Request.Path);
+            }
+            else
+            {
+                _logger.LogError(
+                    ex,
+                    "Unhandled exception while processing {Method} {Path}",
+                    context.Request.Method,
+                    context.Request.Path);
+            }
 
             (HttpStatusCode statusCode, string code, string message) = MapException(ex);
 

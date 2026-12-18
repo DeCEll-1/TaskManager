@@ -74,7 +74,7 @@ public class UserTask : BaseEntity
                 TaskErrorMessages.InvalidUser);
 
         if (string.IsNullOrWhiteSpace(task.Title) ||
-            task.Title.Length.IsBetween(UserTaskConstants.MinTitleLength, UserTaskConstants.MaxTitleLength))
+            !task.Title.Length.IsBetween(UserTaskConstants.MinTitleLength, UserTaskConstants.MaxTitleLength))
             throw new InvalidUserTaskException(
                 TaskErrorCodes.InvalidTitle,
                 string.Format(

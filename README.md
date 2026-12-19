@@ -39,7 +39,7 @@ TaskManager/
  │   ├─ Enums/UserTaskStatus.cs, UserTaskPeriod.cs
  │   └─ Exceptions/
  └─ TaskManager.Infrastructure/  # Infrastructure / persistence: EF Core DbContext,
-                                     repositories, security tokens (JWT, password hash, refresh token)
+     │                               repositories, security tokens (JWT, password hash, refresh token)
      ├─ TaskManager.Infrastructure.csproj
      ├─ Persistence/TaskManagerDbContext.cs (partial class DbContext)
      ├─ Repositories/UserRepository.cs, UserTaskRepository.cs,

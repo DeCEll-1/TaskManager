@@ -2,7 +2,7 @@
 
 A small ASP.NET Core Web API application that records and reports a user's daily, weekly and monthly tasks. It logs every task the user performs — day‑by‑day, week‑by‑week or month‑by‑month — and produces a report for the selected period.
 
-**Stack**: ASP.NET Core Web API (`.NET 8` / net10.0), PostgreSQL 16 + Npgsql + Entity Framework Core Code‑First
+**Stack**: ASP.NET Core Web API (`.NET 8` / net10.0), PostgreSQL 16 + Npgsql + Entity Framework Core Code‑First, xUnit + NSubstitute
 
 ## Functional Features
 
@@ -15,7 +15,7 @@ A small ASP.NET Core Web API application that records and reports a user's daily
 
 ## Architecture
 
-Project is organized as **Clean/Onion architecture** in four separate projects:
+Project is organized as **Clean/Onion architecture** across four source projects and a unit test project:
 
 ```text
 TaskManager/
@@ -31,13 +31,15 @@ TaskManager/
  │   ├─ Mappers/TaskMapper.cs
  │   ├─ Results/Result.cs, ErrorType.cs, ResultT.cs
  │   └─ Constants/..., Options/...
+ ├─ TaskManager.Application.Tests/ # xUnit + NSubstitute unit tests for application services
+ │   └─ Services/AuthServiceTests.cs, UserTaskServiceTests.cs
  ├─ TaskManager.Domain/       # Domain layer: entities, enums, validation, exceptions
  │   ├─ TaskManager.Domain.csproj
  │   ├─ Entities/UserTask.cs, User.cs, RefreshToken.cs,
  │   ├─ Enums/UserTaskStatus.cs, UserTaskPeriod.cs
  │   └─ Exceptions/
  └─ TaskManager.Infrastructure/  # Infrastructure / persistence: EF Core DbContext,
- │                                    repositories, security tokens (JWT, password hash, refresh token)
+                                     repositories, security tokens (JWT, password hash, refresh token)
      ├─ TaskManager.Infrastructure.csproj
      ├─ Persistence/TaskManagerDbContext.cs (partial class DbContext)
      ├─ Repositories/UserRepository.cs, UserTaskRepository.cs,
@@ -68,11 +70,13 @@ TaskManager/
 ### Build & Run
 
 ```bash
-# Build all projects (restore + publish for API)
+# Restore, build, and run unit tests
+dotnet test
+
+# Build API project
 dotnet build TaskManager.API/TaskManager.API.csproj
-dotnet restore TaskManager.Infrastructure/TaskManager.Infrastructure.csproj
-# OR
-# Start with one command
+
+# OR start API + PostgreSQL with one command
 docker compose up
 ```
 
@@ -93,6 +97,18 @@ The `api` service will start on **<http://localhost:8080>** and the PostgreSQL c
 
 Swagger UI is available at **<http://localhost:8080/swagger>** (the app auto‑redirects there).
 
+## Testing
+
+Unit tests live in `TaskManager.Application.Tests` using **xUnit** and **NSubstitute**:
+
+```bash
+dotnet test TaskManager.Application.Tests/TaskManager.Application.Tests.csproj
+```
+
+- **`AuthServiceTests`**: Registration conflict handling, email normalization, password hashing, login failure/success flows, and refresh token revocation/rotation.
+- **`UserTaskServiceTests`**: Field normalization, domain exception propagation on invalid titles, soft-delete visibility, ownership checks (`NotFound` / `Forbidden`), update/delete persistence, and pagination clamping/page-count math.
+- **Current scope / trade-offs**: Tests mock repositories and token generators rather than exercising EF Core migrations or HTTP routing; refresh token rotation is not yet wrapped in a transactional unit-of-work boundary.
+
 ## Docker Setup
 
 - **db** – `postgres:16-alpine`, volume `pgdata`, health check `pg_isready`.
@@ -110,7 +126,8 @@ The `Dockerfile` builds the API with Release profile, then copies it into a fina
 | Layer | Responsibility |
 | --- | --- |
 | **Domain** (`TaskManager.Domain`) | Entities: `User`, `UserTask`, `RefreshToken`; enums (`Status`, `Period`); validation rules; exceptions. |
-| **Application** (`TaskManager.Application`) | Controllers, DTOs (CRUD + report), mappers, services, results, constants, options binding from appsettings. |
+| **Application** (`TaskManager.Application`) | DTOs (CRUD + report), mappers, services, results, constants, options binding from appsettings. |
+| **Application Tests** (`TaskManager.Application.Tests`) | xUnit + NSubstitute unit tests for `AuthService` and `UserTaskService`. |
 | **Infrastructure** (`TaskManager.Infrastructure`) | EF Core `DbContext`, repositories, security tokens (`JwtTokenGenerator`, `PasswordHasher`, `RefreshTokenGenerator`), DB/auth options, DI wiring. |
 | **API** (`TaskManager.API`) | ASP.NET Core MVC controllers (`UserTasksController`, `AuthController`), Swagger/OpenAPI, JWT auth, health checks, global exception middleware. |
 
@@ -139,13 +156,13 @@ AI tools were used during the development of this project for:
 
 - **Learning & research** (exploring Clean/Onion architecture, EF Core Code-First patterns, and JWT/refresh token flows).
 - **Project structure & organization** (layering across Domain, Application, Infrastructure, and API).
-- **Boilerplate & documentation** (scaffolding repetitive code, DTOs, configuration setups, and drafting this README).
+- **Boilerplate & documentation** (scaffolding repetitive code, DTOs, configuration setups, test scaffolding, and drafting this README).
 
 **Models used:**
 
 - `Gemini`, learning, researching, help with project structure and creating boilerplate
 - `LFM3-1.7B` README creation and project wide sanity check
 
-All business logic, design decisions, and final implementations were reviewed, adapted, and verified by the me.
+All business logic, design decisions, tests, and final implementations were reviewed, adapted, and verified by me.
 
 ---

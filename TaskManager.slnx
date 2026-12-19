@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="TaskManager.API/TaskManager.API.csproj" />
+  <Project Path="TaskManager.Application.Tests/TaskManager.Application.Tests.csproj" />
   <Project Path="TaskManager.Application/TaskManager.Application.csproj" Id="84ff50bf-1cf2-45b7-8cdb-ce7dc6c0204d" />
   <Project Path="TaskManager.Domain/TaskManager.Domain.csproj" />
   <Project Path="TaskManager.Infrastructure/TaskManager.Infrastructure.csproj" Id="aa9b9568-dc44-4871-9ff0-b0bc1ddab0d2" />

@@ -58,8 +58,8 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetPagedAsync(
-    [FromQuery] TaskFilterDto filter,
-    CancellationToken ct)
+        [FromQuery] TaskFilterDto filter,
+        CancellationToken ct)
     {
         Guid userId = User.GetUserId();
         var result = await _taskService.GetPagedAsync(userId, filter, ct);
@@ -73,9 +73,9 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateAsync(
-    Guid id,
-    [FromBody] UpdateTaskDto request,
-    CancellationToken ct)
+        Guid id,
+        [FromBody] UpdateTaskDto request,
+        CancellationToken ct)
     {
         Guid userId = User.GetUserId();
         var result = await _taskService.UpdateAsync(userId, id, request, ct);
@@ -99,8 +99,8 @@ public sealed class UserTasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetReportAsync(
-    [FromQuery] UserTaskPeriod period,
-    CancellationToken ct)
+        [FromQuery] UserTaskPeriod period,
+        CancellationToken ct)
     {
         Guid userId = User.GetUserId();
         var result = await _taskService.GetReportAsync(userId, period, ct);

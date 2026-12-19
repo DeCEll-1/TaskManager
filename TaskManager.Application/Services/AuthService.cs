@@ -53,6 +53,8 @@ public class AuthService : IAuthService
         string normalizedEmail = User.NormalizeMail(request.Email);
         var user = await _userRepository.GetByEmailAsync(normalizedEmail, ct);
 
+        // the users non existence also returns unauthorized as to not allow checking whether or not a mails existence
+        // by using login
         if (user is null || !_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
             return Result<AuthResponseDto>.Failure(
                 Error.Unauthorized(AuthErrorCodes.InvalidCredentials, AuthErrorMessages.InvalidCredentials));
@@ -69,6 +71,7 @@ public class AuthService : IAuthService
         // there is probably a better way to specify consistant timings, but as lower layers wont referance upper layers
         // this *should* be good enough
         DateTime now = TimeUtils.Now();
+
         if (storedToken is null || !storedToken.IsActive(now))
             return Result<AuthResponseDto>.Failure(
                 Error.Unauthorized(AuthErrorCodes.InvalidRefreshToken, AuthErrorMessages.InvalidRefreshToken));
